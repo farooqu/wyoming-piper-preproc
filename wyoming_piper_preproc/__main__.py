@@ -63,12 +63,11 @@ async def _forward(
                     }
                 # A Synthesize inside a stream is the protocol's compatibility
                 # aggregate. Streaming Piper ignores it: leave it entirely alone.
-            elif Info.is_type(event.type) and "tts" in event.data:
-                # Avoid deserializing/reserializing Info: retain unknown fields,
-                # voice identifiers, capabilities, and the original payload.
+            elif Info.is_type(event.type):
+                # Advertise only TTS, even when upstream serves other Wyoming
+                # programs. Keep each TTS program's voice IDs and capabilities.
                 event.data = {
-                    **event.data,
-                    "tts": [{**program, "name": program_name} for program in event.data["tts"]],
+                    "tts": [{**program, "name": program_name} for program in event.data.get("tts", [])],
                 }
             await async_write_event(event, dst_writer)
     except (ConnectionResetError, BrokenPipeError):

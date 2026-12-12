@@ -38,7 +38,7 @@ class ProxyTests(unittest.IsolatedAsyncioTestCase):
         self.info = Event("info", {
             "tts": [{"name": "Piper", "custom": True, "supports_synthesize_streaming": True,
                      "voices": [{"name": "en_US-lessac-medium", "description": "Lessac", "speakers": ["0"]}]}],
-            "asr": [{"name": "unrelated"}], "future": {"kept": True},
+            "asr": [{"name": "upstream ASR"}], "handle": [{"name": "upstream conversation"}],
         }, b"info-payload")
         self.server = await asyncio.start_server(self.fake_piper, "127.0.0.1", 0)
         port = self.server.sockets[0].getsockname()[1]
@@ -174,7 +174,7 @@ class ProxyTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(await self.received(), Event("synthesize", {**original.data, "text": text}))
                 await self.response()
 
-    async def test_discovery_name_preserves_voices_capabilities_and_other_events(self):
+    async def test_discovery_only_advertises_tts_and_preserves_its_capabilities(self):
         events = [Event("describe", {"custom": "Umie"}), Event("custom", {"text": "Umie", "voice": {"name": "x"}}, b"\xff")]
         await self.send(*events)
         for event in events:
@@ -183,7 +183,6 @@ class ProxyTests(unittest.IsolatedAsyncioTestCase):
             "tts": [{"name": self.program_name or "Piper Preprocessed", "custom": True,
                      "supports_synthesize_streaming": True,
                      "voices": [{"name": "en_US-lessac-medium", "description": "Lessac", "speakers": ["0"]}]}],
-            "asr": [{"name": "unrelated"}], "future": {"kept": True},
         }, b"info-payload")
         self.assertEqual(await asyncio.wait_for(async_read_event(self.reader), 5), expected)
 

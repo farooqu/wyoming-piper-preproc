@@ -12,7 +12,7 @@ HA  ◀────audio chunks─────         │             ◀──
                                (mappings)
 ```
 
-Synthesis text is rewritten, plus an optional default voice on requests that omit it. Discovery advertises the TTS program as `Piper Preprocessed` by default (configurable with `--name`). Voice names/IDs, unknown fields, context, speaker selection, payloads, other events, and upstream audio/metadata are preserved. One inbound TCP connection ↔ one upstream connection; multiple utterances on a connection are supported. Speech text is not logged, including at INFO.
+Synthesis text is rewritten, plus an optional default voice on requests that omit it. Discovery advertises only TTS, even if the upstream also provides speech recognition or conversation. It renames the TTS program to `Piper Preprocessed` by default (configurable with `--name`) and preserves voice IDs and capabilities. Other events are forwarded unchanged unless they are part of synthesis preprocessing. One inbound TCP connection ↔ one upstream connection; multiple utterances on a connection are supported. Speech text is not logged, including at INFO.
 
 ## Quick start
 
